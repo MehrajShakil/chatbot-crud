@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chatbot CRUD - Next.js",
-  description: "A beginner-friendly chatbot application with full CRUD operations",
+  title: "AI-Powered BCS Exam Preparation",
+  description: "Bangladesh Civil Service exam preparation with intelligent Q&A and practice quizzes",
 };
 
 export default function RootLayout({

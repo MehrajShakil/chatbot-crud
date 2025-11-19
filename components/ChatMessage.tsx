@@ -38,14 +38,21 @@ export default function ChatMessage({ message, onUpdate, onDelete }: ChatMessage
         });
     };
 
+    const getConfidenceColor = (confidence?: number) => {
+        if (!confidence) return '';
+        if (confidence >= 80) return 'text-green-400';
+        if (confidence >= 50) return 'text-yellow-400';
+        return 'text-orange-400';
+    };
+
     return (
         <div
             className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'} mb-4 animate-slideIn`}
         >
             <div
                 className={`max-w-[70%] rounded-2xl px-4 py-3 shadow-lg transition-all duration-300 hover:shadow-xl ${message.sender === 'user'
-                        ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white'
-                        : 'bg-gradient-to-br from-gray-700 to-gray-800 text-white'
+                    ? 'bg-gradient-to-br from-green-500 to-blue-600 text-white'
+                    : 'bg-gradient-to-br from-gray-700 to-gray-800 text-white'
                     }`}
             >
                 {isEditing ? (
@@ -74,25 +81,46 @@ export default function ChatMessage({ message, onUpdate, onDelete }: ChatMessage
                     </div>
                 ) : (
                     <>
-                        <p className="text-sm mb-2 break-words">{message.text}</p>
-                        <div className="flex items-center justify-between gap-3 text-xs opacity-70">
-                            <span>{formatTime(message.timestamp)}</span>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => setIsEditing(true)}
-                                    className="hover:opacity-100 transition-opacity"
-                                    title="Edit message"
-                                >
-                                    ✏️
-                                </button>
-                                <button
-                                    onClick={handleDelete}
-                                    className="hover:opacity-100 transition-opacity"
-                                    title="Delete message"
-                                >
-                                    🗑️
-                                </button>
+                        {/* Topic badge for bot messages */}
+                        {message.sender === 'bot' && message.topic && (
+                            <div className="mb-2">
+                                <span className="px-2 py-0.5 bg-blue-500/30 text-blue-200 rounded text-xs font-medium">
+                                    {message.topic}
+                                </span>
                             </div>
+                        )}
+
+                        <p className="text-sm mb-2 break-words whitespace-pre-wrap">{message.text}</p>
+
+                        <div className="flex items-center justify-between gap-3 text-xs opacity-70">
+                            <div className="flex items-center gap-2">
+                                <span>{formatTime(message.timestamp)}</span>
+                                {message.sender === 'bot' && message.confidence !== undefined && (
+                                    <span className={`font-medium ${getConfidenceColor(message.confidence)}`}>
+                                        {message.confidence}% confident
+                                    </span>
+                                )}
+                            </div>
+
+                            {/* Only show edit/delete for user messages */}
+                            {message.sender === 'user' && (
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => setIsEditing(true)}
+                                        className="hover:opacity-100 transition-opacity"
+                                        title="Edit message"
+                                    >
+                                        ✏️
+                                    </button>
+                                    <button
+                                        onClick={handleDelete}
+                                        className="hover:opacity-100 transition-opacity"
+                                        title="Delete message"
+                                    >
+                                        🗑️
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </>
                 )}
