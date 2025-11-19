@@ -9,6 +9,7 @@ import ChatInput from '@/components/ChatInput';
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   // Load messages from local storage on mount
   useEffect(() => {
@@ -49,9 +50,8 @@ export default function Home() {
 
   // Clear all messages
   const handleClearAll = () => {
-    if (confirm('Are you sure you want to delete all messages?')) {
-      setMessages([]);
-    }
+    setMessages([]);
+    setShowClearConfirm(false);
   };
 
   return (
@@ -67,7 +67,7 @@ export default function Home() {
           </div>
           {messages.length > 0 && (
             <button
-              onClick={handleClearAll}
+              onClick={() => setShowClearConfirm(true)}
               className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition-colors text-sm font-medium border border-red-500/30"
             >
               Clear All
@@ -85,6 +85,33 @@ export default function Home() {
 
       {/* Input Area */}
       <ChatInput onSendMessage={handleSendMessage} />
+
+      {/* Clear Confirmation Modal */}
+      {showClearConfirm && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn">
+          <div className="bg-gray-800 rounded-2xl p-6 max-w-md mx-4 shadow-2xl border border-gray-700 animate-slideIn">
+            <h3 className="text-xl font-bold text-white mb-3">Clear All Messages?</h3>
+            <p className="text-gray-300 mb-6">
+              Are you sure you want to delete all messages? This action cannot be undone.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setShowClearConfirm(false)}
+                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleClearAll}
+                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors font-medium"
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
